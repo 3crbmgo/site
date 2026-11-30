@@ -1399,10 +1399,14 @@
     // 1. CONFIGURAÇÃO DAS FONTES DE DADOS (GOOGLE SHEETS & LOOKER STUDIO)
     // =========================================================================
     const FONTES_PLANILHAS = {
-      basedados: {
-        id: '1SYRxMFjxYkVou3kQJY-hPQRryuEyN3WC3OaFtVFPeA0',
-        abas: {
-          viaturas: 'VIATURAS'
+      viaturas: {
+        abaPlanilha: 'VIATURAS',
+        range: 'A:H',
+        unidades: {
+          '3º BBM': '1cOWy9tOPcNohu6vEat_T8XBtaQ4GRxjPupFkz1SJ_uc',
+          '17º BBM': '1tRb0O3jdlwDwjyfiGApZ-KTRZ1YwBoncmCEGcQskYcI',
+          '22º BBM': '1mPpvpc4vG_m90QffCOW1lktbjx17oKckRElWV5Rs_AA',
+          '18ª CIBM': '1Q_7ji-3BVuPBoZFqGbd0Th4FfpzloU5mqTLoujMVYcI'
         }
       },
       controleEfetivo: {
@@ -1434,13 +1438,13 @@
     };
 
     const CACHE_DADOS = {
-      viaturas: null,
+      viaturas: {},
       efetivo: {},
       areaAtuacao: {}
     };
 
     const VIATURAS_STATE = {
-      abasUnidades: ['3º BBM', '17º BBM', '22º BBM', '18ª CIBM', '4ª CIBM'],
+      abasUnidades: ['3º BBM', '17º BBM', '22º BBM', '18ª CIBM'],
       abaAtiva: '3º BBM',
       termoBusca: '',
       viaturaSelecionada: null
@@ -1449,7 +1453,7 @@
     const RH_STATE = {
       abasConfig: [
         { aba: '3º BBM', guiaPlanilha: '3º BBM - Anápolis' },
-        { aba: '17º BBM', guiaPlanilha: '17º BBM - Pirenópolis' },
+        { aba: '17º BBM', guiaPlanilha: '17º BBM Pirenópolis' },
         { aba: '22º BBM', guiaPlanilha: '22º BBM - Jaraguá' },
         { aba: '18ª CIBM', guiaPlanilha: '18ª CIBM - Silvânia' }
       ],
@@ -1460,7 +1464,7 @@
     const AREA_ATUACAO_STATE = {
       abasConfig: [
         { aba: '3º BBM', guiaPlanilha: '3º BBM - Anápolis' },
-        { aba: '17º BBM', guiaPlanilha: '17º BBM - Pirenópolis' },
+        { aba: '17º BBM', guiaPlanilha: '17º BBM Pirenópolis' },
         { aba: '22º BBM', guiaPlanilha: '22º BBM - Jaraguá' },
         { aba: '18ª CIBM', guiaPlanilha: '18ª CIBM - Silvânia' }
       ],
@@ -1864,35 +1868,52 @@
     }
 
     // =========================================================================
-    // 5. RENDERIZAÇÃO DA VIEW: GESTÃO > VIATURAS ATIVAS
+    // 5. RENDERIZAÇÃO DA VIEW: GESTÃO > VIATURAS ATIVAS (1 PLANILHA POR UNIDADE)
     // =========================================================================
+    async function carregarViaturasUnidade(unidade, forcarRecarga = false) {
+      if (!forcarRecarga && CACHE_DADOS.viaturas[unidade]) {
+        return CACHE_DADOS.viaturas[unidade];
+      }
+      const spreadsheetId = FONTES_PLANILHAS.viaturas.unidades[unidade];
+      if (!spreadsheetId) {
+        throw new Error(`Planilha não configurada para a unidade ${unidade}.`);
+      }
+      const dados = await carregarAbaGoogleSheets(
+        spreadsheetId,
+        FONTES_PLANILHAS.viaturas.abaPlanilha,
+        FONTES_PLANILHAS.viaturas.range
+      );
+      CACHE_DADOS.viaturas[unidade] = dados;
+      return dados;
+    }
+
     async function renderViaturasAtivasView(forcarRecarga = false) {
       const appView = document.getElementById('app-view');
+      const unidadeAtual = VIATURAS_STATE.abaAtiva;
 
-      if (!CACHE_DADOS.viaturas || forcarRecarga) {
-        atualizarStatusSync('loading', 'Sincronizando...');
+      if (forcarRecarga) {
+        CACHE_DADOS.viaturas = {};
+      }
+
+      if (!CACHE_DADOS.viaturas[unidadeAtual]) {
+        atualizarStatusSync('loading', `Sincronizando ${unidadeAtual}...`);
         appView.innerHTML = `
           <div class="state-box">
             <div class="spinner"></div>
-            <div>Carregando frota de viaturas da planilha <strong>basedados</strong>...</div>
+            <div>Carregando frota de viaturas do <strong>${escapeHTML(unidadeAtual)}</strong> (aba <strong>VIATURAS</strong>)...</div>
           </div>
         `;
 
         try {
-          const dados = await carregarAbaGoogleSheets(
-            FONTES_PLANILHAS.basedados.id,
-            FONTES_PLANILHAS.basedados.abas.viaturas,
-            'A:H'
-          );
-          CACHE_DADOS.viaturas = dados;
+          await carregarViaturasUnidade(unidadeAtual, forcarRecarga);
           atualizarStatusSync('ok', 'Planilha Sincronizada');
         } catch (err) {
           atualizarStatusSync('error', 'Erro na Planilha');
           appView.innerHTML = `
             <div class="state-box error">
-              <strong>Não foi possível carregar os dados da aba VIATURAS.</strong><br/><br/>
+              <strong>Não foi possível carregar os dados da aba VIATURAS do ${escapeHTML(unidadeAtual)}.</strong><br/><br/>
               ${escapeHTML(err.message)}<br/><br/>
-              <small>Verifique sua conexão com a internet e se a planilha <em>basedados</em> está compartilhada como "Qualquer pessoa com o link pode visualizar" e a aba se chama exatamente <strong>VIATURAS</strong>.</small>
+              <small>Verifique sua conexão com a internet e se a planilha do <strong>${escapeHTML(unidadeAtual)}</strong> está compartilhada como "Qualquer pessoa com o link pode visualizar" e possui a aba <strong>VIATURAS</strong>.</small>
             </div>
           `;
           return;
@@ -1900,6 +1921,20 @@
       }
 
       desenharInterfaceViaturas();
+
+      // Carrega em segundo plano as demais unidades para atualizar os contadores das abas sem travar a tela
+      VIATURAS_STATE.abasUnidades.forEach((u) => {
+        if (u !== unidadeAtual && !CACHE_DADOS.viaturas[u]) {
+          carregarViaturasUnidade(u, false)
+            .then(() => {
+              const badge = document.querySelector(`.subtab-btn[data-unit-tab="${u}"] .subtab-count`);
+              if (badge && CACHE_DADOS.viaturas[u]) {
+                badge.textContent = CACHE_DADOS.viaturas[u].rows.length;
+              }
+            })
+            .catch(() => {});
+        }
+      });
     }
 
     function obterCandidatosFotoViatura(nomeViatura) {
@@ -2060,7 +2095,9 @@
 
     function desenharInterfaceViaturas() {
       const appView = document.getElementById('app-view');
-      const { headers, rows } = CACHE_DADOS.viaturas;
+      const unidadeAtual = VIATURAS_STATE.abaAtiva;
+      const dadosUnidade = CACHE_DADOS.viaturas[unidadeAtual] || { headers: [], rows: [] };
+      const { headers, rows } = dadosUnidade;
 
       if (VIATURAS_STATE.viaturaSelecionada) {
         renderDetalheViaturaView(VIATURAS_STATE.viaturaSelecionada, headers);
@@ -2069,12 +2106,15 @@
 
       const contadores = {};
       VIATURAS_STATE.abasUnidades.forEach((unidade) => {
-        const alvo = normalizarTexto(unidade);
-        contadores[unidade] = rows.filter((r) => normalizarTexto(r[2]) === alvo).length;
+        if (CACHE_DADOS.viaturas[unidade]) {
+          contadores[unidade] = CACHE_DADOS.viaturas[unidade].rows.length;
+        } else {
+          contadores[unidade] = '...';
+        }
       });
 
-      const alvoAba = normalizarTexto(VIATURAS_STATE.abaAtiva);
-      const linhasDaUnidade = rows.filter((r) => normalizarTexto(r[2]) === alvoAba);
+      // Como cada unidade agora tem sua própria planilha exclusiva, todas as linhas da aba VIATURAS pertencem à unidade ativa
+      const linhasDaUnidade = rows;
 
       const totalAtivas = linhasDaUnidade.filter((r) => normalizarTexto(r[5]) === 'ATIVA').length;
       const totalBaixadas = linhasDaUnidade.filter((r) => normalizarTexto(r[5]) === 'BAIXADA').length;
@@ -2132,7 +2172,7 @@
         <div class="view-toolbar">
           <div class="view-title-block">
             <h2>Gestão de Frota — Viaturas (${escapeHTML(VIATURAS_STATE.abaAtiva)})</h2>
-            <p>Dados sincronizados da tabela <strong>VIATURAS</strong> (Colunas A a F • Filtro por Unidade na Coluna C)</p>
+            <p>Dados sincronizados da planilha exclusiva do <strong>${escapeHTML(VIATURAS_STATE.abaAtiva)}</strong> • Aba <strong>VIATURAS</strong> (Colunas A a F)</p>
           </div>
 
           <div class="summary-badges">
@@ -2182,7 +2222,7 @@
         btn.addEventListener('click', () => {
           VIATURAS_STATE.viaturaSelecionada = null;
           VIATURAS_STATE.abaAtiva = btn.getAttribute('data-unit-tab');
-          desenharInterfaceViaturas();
+          renderViaturasAtivasView(false);
         });
       });
 
@@ -2705,19 +2745,16 @@
         } else if (rotaAtual === 'area-atuacao') {
           renderAreaAtuacaoView(true);
         } else {
-          CACHE_DADOS.viaturas = null;
+          CACHE_DADOS.viaturas = {};
           atualizarStatusSync('loading', 'Sincronizando...');
-          carregarAbaGoogleSheets(
-            FONTES_PLANILHAS.basedados.id,
-            FONTES_PLANILHAS.basedados.abas.viaturas,
-            'A:H'
+          Promise.all(
+            VIATURAS_STATE.abasUnidades.map((u) => carregarViaturasUnidade(u, true))
           )
-            .then((dados) => {
-              CACHE_DADOS.viaturas = dados;
-              atualizarStatusSync('ok', 'Planilha Sincronizada');
+            .then(() => {
+              atualizarStatusSync('ok', 'Planilhas Sincronizadas');
             })
             .catch(() => {
-              atualizarStatusSync('error', 'Erro na Planilha');
+              atualizarStatusSync('error', 'Erro nas Planilhas');
             });
         }
       });
