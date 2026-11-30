@@ -1409,6 +1409,28 @@
           '18ª CIBM': '1Q_7ji-3BVuPBoZFqGbd0Th4FfpzloU5mqTLoujMVYcI'
         }
       },
+      areaAtuacao: {
+        abaPlanilha: 'ÁREA DE ATUAÇÃO',
+        range: 'A:Z',
+        unidades: {
+          '3º BBM': {
+            id: '1cOWy9tOPcNohu6vEat_T8XBtaQ4GRxjPupFkz1SJ_uc',
+            nomePlanilha: '3º BBM - Anápolis'
+          },
+          '17º BBM': {
+            id: '1tRb0O3jdlwDwjyfiGApZ-KTRZ1YwBoncmCEGcQskYcI',
+            nomePlanilha: '17º BBM - Pirenópolis'
+          },
+          '22º BBM': {
+            id: '1mPpvpc4vG_m90QffCOW1lktbjx17oKckRElWV5Rs_AA',
+            nomePlanilha: '22º BBM - Jaraguá'
+          },
+          '18ª CIBM': {
+            id: '1Q_7ji-3BVuPBoZFqGbd0Th4FfpzloU5mqTLoujMVYcI',
+            nomePlanilha: '18ª CIBM - Ceres'
+          }
+        }
+      },
       controleEfetivo: {
         id: '1cr7WY6_HYM8ISty_iDHyKYlRo8LDG-CNSHbb8D43yYc',
         range: 'A1:F30',
@@ -1463,10 +1485,10 @@
 
     const AREA_ATUACAO_STATE = {
       abasConfig: [
-        { aba: '3º BBM', guiaPlanilha: '3º BBM - Anápolis' },
-        { aba: '17º BBM', guiaPlanilha: '17º BBM Pirenópolis' },
-        { aba: '22º BBM', guiaPlanilha: '22º BBM - Jaraguá' },
-        { aba: '18ª CIBM', guiaPlanilha: '18ª CIBM - Silvânia' }
+        { aba: '3º BBM', nomePlanilha: '3º BBM - Anápolis', guiaPlanilha: 'ÁREA DE ATUAÇÃO' },
+        { aba: '17º BBM', nomePlanilha: '17º BBM - Pirenópolis', guiaPlanilha: 'ÁREA DE ATUAÇÃO' },
+        { aba: '22º BBM', nomePlanilha: '22º BBM - Jaraguá', guiaPlanilha: 'ÁREA DE ATUAÇÃO' },
+        { aba: '18ª CIBM', nomePlanilha: '18ª CIBM - Ceres', guiaPlanilha: 'ÁREA DE ATUAÇÃO' }
       ],
       abaAtiva: '3º BBM',
       termoBusca: ''
@@ -2486,45 +2508,58 @@
     }
 
     // =========================================================================
-    // 5D. RENDERIZAÇÃO DA VIEW: SERVIÇO > ÁREA DE ATUAÇÃO (A33:F47)
+    // 5D. RENDERIZAÇÃO DA VIEW: SERVIÇO > ÁREA DE ATUAÇÃO (1 PLANILHA POR UNIDADE)
     // =========================================================================
     async function renderAreaAtuacaoView(forcarRecarga = false) {
       const appView = document.getElementById('app-view');
       const cfgAtual = AREA_ATUACAO_STATE.abasConfig.find((item) => item.aba === AREA_ATUACAO_STATE.abaAtiva) || AREA_ATUACAO_STATE.abasConfig[0];
-      const cacheKey = cfgAtual.guiaPlanilha;
+      const unidadeCfg = FONTES_PLANILHAS.areaAtuacao.unidades[cfgAtual.aba];
+      const cacheKey = cfgAtual.aba;
 
       if (!CACHE_DADOS.areaAtuacao[cacheKey] || forcarRecarga) {
-        atualizarStatusSync('loading', 'Sincronizando Área...');
+        atualizarStatusSync('loading', `Sincronizando ${cfgAtual.aba}...`);
         appView.innerHTML = `
           <div class="state-box">
             <div class="spinner"></div>
-            <div>Carregando dados da guia <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> (intervalo <strong>A33:F47</strong>)...</div>
+            <div>Carregando aba <strong>${escapeHTML(FONTES_PLANILHAS.areaAtuacao.abaPlanilha)}</strong> da planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong>...</div>
           </div>
         `;
 
         try {
           const dados = await carregarAbaGoogleSheets(
-            FONTES_PLANILHAS.controleEfetivo.id,
-            cfgAtual.guiaPlanilha,
-            FONTES_PLANILHAS.controleEfetivo.areaAtuacaoRange
+            unidadeCfg.id,
+            FONTES_PLANILHAS.areaAtuacao.abaPlanilha,
+            FONTES_PLANILHAS.areaAtuacao.range
           );
-          // Intervalo A33:F47 possui 15 linhas no total (1 cabecalho + ate 14 linhas)
-          const rawLimitado = (dados.rawRows || [dados.headers, ...dados.rows]).slice(0, 15);
-          const cabecalho = rawLimitado[0] || ['A', 'B', 'C', 'D', 'E', 'F'];
-          const corpo = rawLimitado.slice(1).map((r) => [0, 1, 2, 3, 4, 5].map((i) => r[i] || ''));
+
+          const rawAll = dados.rawRows || [dados.headers, ...dados.rows];
+          const cabecalho = (rawAll[0] || []).map((h, i) => h || `Coluna ${String.fromCharCode(65 + i)}`);
+          const corpo = rawAll.slice(1).filter((r) => r.some((val) => val !== ''));
+
+          // Determina quantas colunas possuem cabeçalho ou conteúdo não vazio
+          let numCols = cabecalho.length;
+          for (let c = cabecalho.length - 1; c >= 0; c--) {
+            const temCabecalho = String(cabecalho[c] || '').trim() !== '' && !/^Coluna [A-Z]$/.test(cabecalho[c]);
+            const temDado = corpo.some((r) => String(r[c] || '').trim() !== '');
+            if (temCabecalho || temDado) {
+              numCols = c + 1;
+              break;
+            }
+          }
+          if (numCols < 1) numCols = Math.min(6, cabecalho.length || 6);
 
           CACHE_DADOS.areaAtuacao[cacheKey] = {
-            headers: cabecalho,
-            rows: corpo
+            headers: cabecalho.slice(0, numCols),
+            rows: corpo.map((r) => Array.from({ length: numCols }, (_, i) => r[i] || ''))
           };
           atualizarStatusSync('ok', 'Planilha Sincronizada');
         } catch (err) {
           atualizarStatusSync('error', 'Erro na Planilha');
           appView.innerHTML = `
             <div class="state-box error">
-              <strong>Não foi possível carregar os dados de Área de Atuação da guia "${escapeHTML(cfgAtual.guiaPlanilha)}".</strong><br/><br/>
+              <strong>Não foi possível carregar a aba "${escapeHTML(FONTES_PLANILHAS.areaAtuacao.abaPlanilha)}" da planilha "${escapeHTML(cfgAtual.nomePlanilha)}".</strong><br/><br/>
               ${escapeHTML(err.message)}<br/><br/>
-              <small>Verifique se a planilha está compartilhada como "Qualquer pessoa com o link pode visualizar" e se a aba se chama exatamente <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong>.</small>
+              <small>Verifique se a planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong> está compartilhada como "Qualquer pessoa com o link pode visualizar" e possui a aba <strong>${escapeHTML(FONTES_PLANILHAS.areaAtuacao.abaPlanilha)}</strong>.</small>
             </div>
           `;
           return;
@@ -2536,7 +2571,8 @@
 
     function desenharInterfaceAreaAtuacao(cfgAtual) {
       const appView = document.getElementById('app-view');
-      const { headers, rows } = CACHE_DADOS.areaAtuacao[cfgAtual.guiaPlanilha] || { headers: [], rows: [] };
+      const { headers, rows } = CACHE_DADOS.areaAtuacao[cfgAtual.aba] || { headers: [], rows: [] };
+      const numCols = Math.max(headers.length, rows[0]?.length || 0, 1);
 
       const termo = AREA_ATUACAO_STATE.termoBusca.trim().toLowerCase();
       const linhasFiltradas = termo
@@ -2546,13 +2582,13 @@
       const abasHTML = AREA_ATUACAO_STATE.abasConfig.map((item) => {
         const isActive = item.aba === AREA_ATUACAO_STATE.abaAtiva;
         return `
-          <button type="button" class="subtab-btn ${isActive ? 'active' : ''}" data-area-tab="${escapeHTML(item.aba)}" title="Tabela: ${escapeHTML(item.guiaPlanilha)}">
+          <button type="button" class="subtab-btn ${isActive ? 'active' : ''}" data-area-tab="${escapeHTML(item.aba)}" title="Planilha: ${escapeHTML(item.nomePlanilha)} • Aba: ${escapeHTML(item.guiaPlanilha)}">
             <span>${escapeHTML(item.aba)}</span>
           </button>
         `;
       }).join('');
 
-      const thHTML = [0, 1, 2, 3, 4, 5].map((idx) => {
+      const thHTML = Array.from({ length: numCols }, (_, idx) => {
         const labelCol = headers[idx] || `Coluna ${String.fromCharCode(65 + idx)}`;
         return `<th>${escapeHTML(labelCol)}</th>`;
       }).join('');
@@ -2561,14 +2597,14 @@
       if (linhasFiltradas.length === 0) {
         tbodyHTML = `
           <tr>
-            <td colspan="6" class="state-box">
-              Nenhum registro encontrado em <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> (A33:F47)${termo ? ` com o filtro "${escapeHTML(AREA_ATUACAO_STATE.termoBusca)}"` : ''}.
+            <td colspan="${numCols}" class="state-box">
+              Nenhum registro encontrado na aba <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> da planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong>${termo ? ` com o filtro "${escapeHTML(AREA_ATUACAO_STATE.termoBusca)}"` : ''}.
             </td>
           </tr>
         `;
       } else {
         tbodyHTML = linhasFiltradas.map((row) => {
-          const colsHTML = [0, 1, 2, 3, 4, 5].map((colIdx) => {
+          const colsHTML = Array.from({ length: numCols }, (_, colIdx) => {
             const valor = row[colIdx] || '-';
             if (colIdx === 0) {
               return `<td><strong>${escapeHTML(valor)}</strong></td>`;
@@ -2584,7 +2620,7 @@
         <div class="view-toolbar">
           <div class="view-title-block">
             <h2>Serviço — Área de Atuação (${escapeHTML(cfgAtual.aba)})</h2>
-            <p>Tabela: <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> • Intervalo <strong>A33:F47</strong></p>
+            <p>Planilha: <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong> • Aba: <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong></p>
           </div>
 
           <div class="summary-badges">
