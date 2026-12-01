@@ -1029,6 +1029,148 @@
       }
     }
 
+    /* ================= QUADROS DE RESUMO - RECURSOS HUMANOS ================= */
+    .rh-section-card {
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-top: 4px solid var(--primary-red);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .rh-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .rh-section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rh-section-badge {
+      background-color: var(--primary-red);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .rh-resumo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .rh-resumo-box {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rh-resumo-box-header {
+      background-color: #F1F5F9;
+      padding: 10px 14px;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .rh-resumo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .rh-resumo-table th {
+      padding: 8px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid #E2E8F0;
+      background-color: #FAFAFA;
+    }
+
+    .rh-resumo-table th:last-child,
+    .rh-resumo-table td:last-child {
+      text-align: right;
+      width: 90px;
+    }
+
+    .rh-resumo-table td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--text-primary);
+    }
+
+    .rh-resumo-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rh-resumo-table tfoot td {
+      background-color: #F8FAFC;
+      border-top: 2px solid #CBD5E1;
+      font-weight: 800;
+      color: var(--primary-red);
+      padding: 9px 14px;
+    }
+
+    .rh-qty-pill {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11.5px;
+      background-color: #EEF2FF;
+      color: #1E3A8A;
+      border: 1px solid #C7D2FE;
+    }
+
+    .rh-qty-pill.afastado {
+      background-color: var(--status-red-bg);
+      color: var(--status-red-text);
+      border-color: #FECACA;
+    }
+
+    .rh-qty-pill.emprego {
+      background-color: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+    }
+
+    .rh-subblock-divider {
+      margin-top: 10px;
+      border-top: 2px solid #CBD5E1;
+    }
+
     /* ================= VIEW: INSPEÇÃO TÉCNICA (EMBED INCORPORADO) ================= */
     .embed-actions-row {
       display: flex;
@@ -1431,6 +1573,28 @@
           }
         }
       },
+      efetivo: {
+        abaPlanilha: 'EFETIVO',
+        range: 'A:I',
+        unidades: {
+          '3º BBM': {
+            id: '1cOWy9tOPcNohu6vEat_T8XBtaQ4GRxjPupFkz1SJ_uc',
+            nomePlanilha: '3º BBM - Anápolis'
+          },
+          '17º BBM': {
+            id: '1tRb0O3jdlwDwjyfiGApZ-KTRZ1YwBoncmCEGcQskYcI',
+            nomePlanilha: '17º BBM - Pirenópolis'
+          },
+          '22º BBM': {
+            id: '1mPpvpc4vG_m90QffCOW1lktbjx17oKckRElWV5Rs_AA',
+            nomePlanilha: '22º BBM - Jaraguá'
+          },
+          '18ª CIBM': {
+            id: '1Q_7ji-3BVuPBoZFqGbd0Th4FfpzloU5mqTLoujMVYcI',
+            nomePlanilha: '18ª CIBM - Ceres'
+          }
+        }
+      },
       controleEfetivo: {
         id: '1cr7WY6_HYM8ISty_iDHyKYlRo8LDG-CNSHbb8D43yYc',
         range: 'A1:F30',
@@ -1474,10 +1638,10 @@
 
     const RH_STATE = {
       abasConfig: [
-        { aba: '3º BBM', guiaPlanilha: '3º BBM - Anápolis' },
-        { aba: '17º BBM', guiaPlanilha: '17º BBM Pirenópolis' },
-        { aba: '22º BBM', guiaPlanilha: '22º BBM - Jaraguá' },
-        { aba: '18ª CIBM', guiaPlanilha: '18ª CIBM - Silvânia' }
+        { aba: '3º BBM', nomePlanilha: '3º BBM - Anápolis', guiaPlanilha: 'EFETIVO' },
+        { aba: '17º BBM', nomePlanilha: '17º BBM - Pirenópolis', guiaPlanilha: 'EFETIVO' },
+        { aba: '22º BBM', nomePlanilha: '22º BBM - Jaraguá', guiaPlanilha: 'EFETIVO' },
+        { aba: '18ª CIBM', nomePlanilha: '18ª CIBM - Ceres', guiaPlanilha: 'EFETIVO' }
       ],
       abaAtiva: '3º BBM',
       termoBusca: ''
@@ -1682,10 +1846,11 @@
         throw new Error('A aba da planilha retornou sem linhas de dados.');
       }
 
-      const headers = rows[0].slice(0, 8).map((h, idx) => h || `Coluna ${String.fromCharCode(65 + idx)}`);
+      const maxCols = Math.max(...rows.map((r) => r.length), 9);
+      const headers = Array.from({ length: maxCols }, (_, idx) => rows[0][idx] || `Coluna ${String.fromCharCode(65 + idx)}`);
       const dataRows = rows
         .slice(1)
-        .map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => r[i] || ''))
+        .map((r) => Array.from({ length: maxCols }, (_, i) => r[i] || ''))
         .filter((row) => row.some((val) => val !== ''));
 
       return { headers, rows: dataRows, rawRows: rows };
@@ -1696,14 +1861,16 @@
         throw new Error(json?.errors?.[0]?.detailed_message || 'Resposta inválida da planilha.');
       }
 
-      const cols = (json.table.cols || []).slice(0, 8).map((c, idx) =>
-        (c && c.label ? c.label.trim() : '') || `Coluna ${String.fromCharCode(65 + idx)}`
-      );
+      const numColsGviz = Math.max((json.table.cols || []).length, 9);
+      const cols = Array.from({ length: numColsGviz }, (_, idx) => {
+        const c = (json.table.cols || [])[idx];
+        return (c && c.label ? c.label.trim() : '') || `Coluna ${String.fromCharCode(65 + idx)}`;
+      });
 
       const rows = (json.table.rows || [])
         .map((r) => {
           const cells = r.c || [];
-          return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+          return Array.from({ length: numColsGviz }, (_, i) => {
             const cell = cells[i];
             if (!cell) return '';
             return cell.f !== undefined && cell.f !== null
@@ -2353,32 +2520,68 @@
     }
 
     // =========================================================================
-    // 5C. RENDERIZAÇÃO DA VIEW: SERVIÇO > RECURSOS HUMANOS (A1:F30)
+    // 5C. RENDERIZAÇÃO DA VIEW: SERVIÇO > RECURSOS HUMANOS (1 PLANILHA POR UNIDADE)
     // =========================================================================
+    const ORDEM_HIERARQUICA_POSTOS = [
+      'CORONEL',
+      'TENENTE CORONEL',
+      'TENENTE-CORONEL',
+      'MAJOR',
+      'CAPITÃO',
+      'CAPITAO',
+      '1º TENENTE',
+      '2º TENENTE',
+      'ASP OF',
+      'ASPIRANTE',
+      'SUBTENENTE',
+      '1º SARGENTO',
+      '2º SARGENTO',
+      '3º SARGENTO',
+      'CABO',
+      'SOLDADO'
+    ];
+
+    function ordenarPostoGrad(a, b) {
+      const normA = normalizarTexto(a);
+      const normB = normalizarTexto(b);
+      const idxA = ORDEM_HIERARQUICA_POSTOS.findIndex((p) => normA.includes(p));
+      const idxB = ORDEM_HIERARQUICA_POSTOS.findIndex((p) => normB.includes(p));
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return normA.localeCompare(normB, 'pt-BR');
+    }
+
     async function renderRecursosHumanosView(forcarRecarga = false) {
       const appView = document.getElementById('app-view');
       const cfgAtual = RH_STATE.abasConfig.find((item) => item.aba === RH_STATE.abaAtiva) || RH_STATE.abasConfig[0];
-      const cacheKey = cfgAtual.guiaPlanilha;
+      const unidadeCfg = FONTES_PLANILHAS.efetivo.unidades[cfgAtual.aba];
+      const cacheKey = cfgAtual.aba;
 
       if (!CACHE_DADOS.efetivo[cacheKey] || forcarRecarga) {
-        atualizarStatusSync('loading', 'Sincronizando RH...');
+        atualizarStatusSync('loading', `Sincronizando ${cfgAtual.aba}...`);
         appView.innerHTML = `
           <div class="state-box">
             <div class="spinner"></div>
-            <div>Carregando dados da guia <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> (intervalo <strong>A1:F30</strong>)...</div>
+            <div>Carregando aba <strong>${escapeHTML(FONTES_PLANILHAS.efetivo.abaPlanilha)}</strong> da planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong>...</div>
           </div>
         `;
 
         try {
           const dados = await carregarAbaGoogleSheets(
-            FONTES_PLANILHAS.controleEfetivo.id,
-            cfgAtual.guiaPlanilha,
-            FONTES_PLANILHAS.controleEfetivo.range
+            unidadeCfg.id,
+            FONTES_PLANILHAS.efetivo.abaPlanilha,
+            FONTES_PLANILHAS.efetivo.range
           );
-          // Limita estritamente a ate 30 linhas no total (A1:F30)
-          const rawLimitado = (dados.rawRows || [dados.headers, ...dados.rows]).slice(0, 30);
-          const cabecalho = rawLimitado[0] || ['A', 'B', 'C', 'D', 'E', 'F'];
-          const corpo = rawLimitado.slice(1).map((r) => [0, 1, 2, 3, 4, 5].map((i) => r[i] || ''));
+
+          const rawAll = dados.rawRows || [dados.headers, ...dados.rows];
+          const cabecalho = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(
+            (i) => (rawAll[0] && rawAll[0][i]) || `Coluna ${String.fromCharCode(65 + i)}`
+          );
+          const corpo = rawAll
+            .slice(1)
+            .map((r) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => r[i] || ''))
+            .filter((r) => r.some((val) => val !== ''));
 
           CACHE_DADOS.efetivo[cacheKey] = {
             headers: cabecalho,
@@ -2389,9 +2592,9 @@
           atualizarStatusSync('error', 'Erro na Planilha RH');
           appView.innerHTML = `
             <div class="state-box error">
-              <strong>Não foi possível carregar os dados da guia "${escapeHTML(cfgAtual.guiaPlanilha)}".</strong><br/><br/>
+              <strong>Não foi possível carregar a aba "${escapeHTML(FONTES_PLANILHAS.efetivo.abaPlanilha)}" da planilha "${escapeHTML(cfgAtual.nomePlanilha)}".</strong><br/><br/>
               ${escapeHTML(err.message)}<br/><br/>
-              <small>Verifique se a planilha <em>Controle de efetivo 3°CRBM</em> está compartilhada como "Qualquer pessoa com o link pode visualizar" e se a aba se chama exatamente <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong>.</small>
+              <small>Verifique se a planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong> está compartilhada como "Qualquer pessoa com o link pode visualizar" e possui a aba <strong>${escapeHTML(FONTES_PLANILHAS.efetivo.abaPlanilha)}</strong>.</small>
             </div>
           `;
           return;
@@ -2403,8 +2606,74 @@
 
     function desenharInterfaceRecursosHumanos(cfgAtual) {
       const appView = document.getElementById('app-view');
-      const { headers, rows } = CACHE_DADOS.efetivo[cfgAtual.guiaPlanilha] || { headers: [], rows: [] };
+      const { headers, rows } = CACHE_DADOS.efetivo[cfgAtual.aba] || { headers: [], rows: [] };
 
+      // 1. Cálculos para o Quadro 1 (Resumo de Efetivo por Posto/Grad, Afastamentos e Emprego)
+      const contagemPostos = {};
+      const contagemAfastamentos = {};
+      const contagemEmprego = {};
+      let totalEfetivo = 0;
+      let totalAfastados = 0;
+      let totalEmpregos = 0;
+
+      rows.forEach((r) => {
+        const postoRaw = String(r[1] || '').trim(); // Coluna B: POSTO/GRAD
+        const nomeRaw = String(r[4] || '').trim();  // Coluna E: NOME DO MILITAR
+        const empregoRaw = String(r[5] || '').trim(); // Coluna F: EMPREGO
+        const afastamentoNorm = normalizarTexto(r[7]); // Coluna H: AFASTAMENTO
+        const tipoAfastamentoRaw = String(r[8] || '').trim(); // Coluna I: TIPO DE AFASTAMENTO
+
+        if (postoRaw || nomeRaw || empregoRaw) {
+          totalEfetivo++;
+          const chavePosto = postoRaw ? postoRaw.toUpperCase() : 'NÃO INFORMADO';
+          contagemPostos[chavePosto] = (contagemPostos[chavePosto] || 0) + 1;
+        }
+
+        if (postoRaw || nomeRaw || empregoRaw) {
+          totalEmpregos++;
+          const chaveEmprego = empregoRaw ? empregoRaw.toUpperCase() : 'NÃO INFORMADO';
+          contagemEmprego[chaveEmprego] = (contagemEmprego[chaveEmprego] || 0) + 1;
+        }
+
+        if (afastamentoNorm === 'SIM') {
+          totalAfastados++;
+          const chaveTipo = tipoAfastamentoRaw ? tipoAfastamentoRaw.toUpperCase() : 'NÃO ESPECIFICADO';
+          contagemAfastamentos[chaveTipo] = (contagemAfastamentos[chaveTipo] || 0) + 1;
+        }
+      });
+
+      const listaPostosOrdenada = Object.entries(contagemPostos).sort(([a], [b]) => ordenarPostoGrad(a, b));
+      const listaAfastamentosOrdenada = Object.entries(contagemAfastamentos).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+      const listaEmpregoOrdenada = Object.entries(contagemEmprego).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+
+      const linhasResumoPostosHTML = listaPostosOrdenada.length > 0
+        ? listaPostosOrdenada.map(([posto, qtd]) => `
+            <tr>
+              <td><strong>${escapeHTML(posto)}</strong></td>
+              <td><span class="rh-qty-pill">${qtd}</span></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:16px;">Nenhum militar registrado.</td></tr>`;
+
+      const linhasResumoAfastamentosHTML = listaAfastamentosOrdenada.length > 0
+        ? listaAfastamentosOrdenada.map(([tipo, qtd]) => `
+            <tr>
+              <td><strong>${escapeHTML(tipo)}</strong></td>
+              <td><span class="rh-qty-pill afastado">${qtd}</span></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:16px;">Nenhum militar afastado (Coluna H = SIM).</td></tr>`;
+
+      const linhasResumoEmpregoHTML = listaEmpregoOrdenada.length > 0
+        ? listaEmpregoOrdenada.map(([emp, qtd]) => `
+            <tr>
+              <td><strong>${escapeHTML(emp)}</strong></td>
+              <td><span class="rh-qty-pill emprego">${qtd}</span></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:16px;">Nenhum emprego registrado.</td></tr>`;
+
+      // 2. Filtro de busca para o Quadro 2 (Tabela completa da aba EFETIVO)
       const termo = RH_STATE.termoBusca.trim().toLowerCase();
       const linhasFiltradas = termo
         ? rows.filter((r) => r.some((cel) => String(cel).toLowerCase().includes(termo)))
@@ -2413,13 +2682,13 @@
       const abasHTML = RH_STATE.abasConfig.map((item) => {
         const isActive = item.aba === RH_STATE.abaAtiva;
         return `
-          <button type="button" class="subtab-btn ${isActive ? 'active' : ''}" data-rh-tab="${escapeHTML(item.aba)}" title="Tabela: ${escapeHTML(item.guiaPlanilha)}">
+          <button type="button" class="subtab-btn ${isActive ? 'active' : ''}" data-rh-tab="${escapeHTML(item.aba)}" title="Planilha: ${escapeHTML(item.nomePlanilha)} • Aba: ${escapeHTML(item.guiaPlanilha)}">
             <span>${escapeHTML(item.aba)}</span>
           </button>
         `;
       }).join('');
 
-      const thHTML = [0, 1, 2, 3, 4, 5].map((idx) => {
+      const thHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((idx) => {
         const labelCol = headers[idx] || `Coluna ${String.fromCharCode(65 + idx)}`;
         return `<th>${escapeHTML(labelCol)}</th>`;
       }).join('');
@@ -2428,17 +2697,25 @@
       if (linhasFiltradas.length === 0) {
         tbodyHTML = `
           <tr>
-            <td colspan="6" class="state-box">
-              Nenhum registro encontrado em <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> (A1:F30)${termo ? ` com o filtro "${escapeHTML(RH_STATE.termoBusca)}"` : ''}.
+            <td colspan="9" class="state-box">
+              Nenhum registro encontrado na aba <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> da planilha <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong>${termo ? ` com o filtro "${escapeHTML(RH_STATE.termoBusca)}"` : ''}.
             </td>
           </tr>
         `;
       } else {
         tbodyHTML = linhasFiltradas.map((row) => {
-          const colsHTML = [0, 1, 2, 3, 4, 5].map((colIdx) => {
+          const colsHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((colIdx) => {
             const valor = row[colIdx] || '-';
-            if (colIdx === 0) {
+            if (colIdx === 1 || colIdx === 4) {
               return `<td><strong>${escapeHTML(valor)}</strong></td>`;
+            }
+            if (colIdx === 7) {
+              const statusNorm = normalizarTexto(valor);
+              if (statusNorm === 'SIM') {
+                return `<td><span class="status-baixada">${escapeHTML(valor)}</span></td>`;
+              } else if (statusNorm === 'NÃO' || statusNorm === 'NAO') {
+                return `<td><span class="status-ativa">${escapeHTML(valor)}</span></td>`;
+              }
             }
             return `<td>${escapeHTML(valor)}</td>`;
           }).join('');
@@ -2451,11 +2728,13 @@
         <div class="view-toolbar">
           <div class="view-title-block">
             <h2>Serviço — Recursos Humanos (${escapeHTML(cfgAtual.aba)})</h2>
-            <p>Tabela: <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong> • Intervalo <strong>A1:F30</strong></p>
+            <p>Planilha: <strong>${escapeHTML(cfgAtual.nomePlanilha)}</strong> • Aba: <strong>${escapeHTML(cfgAtual.guiaPlanilha)}</strong></p>
           </div>
 
           <div class="summary-badges">
-            <span class="stat-chip">Registros Exibidos: <strong>${linhasFiltradas.length}</strong></span>
+            <span class="stat-chip">Efetivo Total: <strong>${totalEfetivo}</strong></span>
+            <span class="stat-chip ativa">Em Atividade: <strong>${Math.max(0, totalEfetivo - totalAfastados)}</strong></span>
+            <span class="stat-chip baixada">Afastados: <strong>${totalAfastados}</strong></span>
           </div>
         </div>
 
@@ -2469,20 +2748,113 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="input-busca-rh" placeholder="Filtrar em ${escapeHTML(cfgAtual.aba)}..." value="${escapeHTML(RH_STATE.termoBusca)}" />
+            <input type="text" id="input-busca-rh" placeholder="Filtrar militar, posto, afastamento..." value="${escapeHTML(RH_STATE.termoBusca)}" />
           </div>
         </div>
 
-        <div class="listview-container">
-          <table class="listview-table">
-            <thead>
-              <tr>${thHTML}</tr>
-            </thead>
-            <tbody>
-              ${tbodyHTML}
-            </tbody>
-          </table>
-        </div>
+        <!-- QUADRO 1: RESUMO DO EFETIVO E AFASTAMENTOS -->
+        <section class="rh-section-card" aria-label="Quadro Resumo de Recursos Humanos">
+          <div class="rh-section-header">
+            <div class="rh-section-title">
+              <span class="rh-section-badge">QUADRO 1</span>
+              <span>Resumo do Efetivo por Posto/Graduação e Afastamentos</span>
+            </div>
+          </div>
+
+          <div class="rh-resumo-grid">
+            <div class="rh-resumo-box">
+              <div class="rh-resumo-box-header">
+                <span>Quantitativo por Posto / Graduação</span>
+                <span>Coluna B</span>
+              </div>
+              <table class="rh-resumo-table">
+                <thead>
+                  <tr>
+                    <th>Posto / Graduação</th>
+                    <th>Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${linhasResumoPostosHTML}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>TOTAL DO EFETIVO</td>
+                    <td>${totalEfetivo}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="rh-resumo-box">
+              <div class="rh-resumo-box-header">
+                <span>Militares Afastados por Tipo</span>
+                <span>Colunas H ("SIM") e I</span>
+              </div>
+              <table class="rh-resumo-table">
+                <thead>
+                  <tr>
+                    <th>Tipo de Afastamento</th>
+                    <th>Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${linhasResumoAfastamentosHTML}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>TOTAL DE AFASTADOS</td>
+                    <td>${totalAfastados}</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <div class="rh-resumo-box-header rh-subblock-divider">
+                <span>Quantitativo por Emprego</span>
+                <span>Coluna F</span>
+              </div>
+              <table class="rh-resumo-table">
+                <thead>
+                  <tr>
+                    <th>Emprego</th>
+                    <th>Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${linhasResumoEmpregoHTML}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>TOTAL POR EMPREGO</td>
+                    <td>${totalEmpregos}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUADRO 2: RELATÓRIO COMPLETO DA ABA EFETIVO -->
+        <section class="rh-section-card" aria-label="Quadro Completo do Efetivo">
+          <div class="rh-section-header">
+            <div class="rh-section-title">
+              <span class="rh-section-badge">QUADRO 2</span>
+              <span>Relação Nominal Completa — Aba ${escapeHTML(cfgAtual.guiaPlanilha)} (${escapeHTML(cfgAtual.nomePlanilha)})</span>
+            </div>
+            <span class="stat-chip">Exibindo: <strong>${linhasFiltradas.length}</strong> de <strong>${rows.length}</strong></span>
+          </div>
+
+          <div class="listview-container">
+            <table class="listview-table">
+              <thead>
+                <tr>${thHTML}</tr>
+              </thead>
+              <tbody>
+                ${tbodyHTML}
+              </tbody>
+            </table>
+          </div>
+        </section>
       `;
 
       appView.querySelectorAll('.subtab-btn[data-rh-tab]').forEach((btn) => {
