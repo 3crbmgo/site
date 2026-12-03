@@ -1465,7 +1465,14 @@
           <div class="dropdown-menu" role="menu">
             <button type="button" class="dropdown-item" data-route="viaturas-ativas" data-parent-route="gestao" role="menuitem">VIATURAS ATIVAS</button>
             <button type="button" class="dropdown-item" data-route="inspecao-tecnica" data-parent-route="gestao" role="menuitem">INSPEÇÃO TÉCNICA</button>
-            <button type="button" class="dropdown-item" data-route="controle-financeiro" data-parent-route="gestao" role="menuitem">CONTROLE FINANCEIRO</button>
+            <button type="button" class="dropdown-item" data-route="controle-financeiro" data-parent-route="gestao" role="menuitem">
+              <span>CONTROLE FINANCEIRO</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -1621,6 +1628,10 @@
       inspecaoTecnica: {
         originalUrl: 'https://datastudio.google.com/reporting/a8e38cb0-2752-4243-9522-e9fd66ba41a0/page/0NuZD',
         embedUrl: 'https://datastudio.google.com/embed/reporting/a8e38cb0-2752-4243-9522-e9fd66ba41a0/page/0NuZD'
+      },
+      controleFinanceiro: {
+        originalUrl: 'https://lookerstudio.google.com/reporting/2ede29b0-990c-45c3-892d-e0853b23dc7a/page/p_0ekgzq8bhd?s=gX-FiJQULUA',
+        embedUrl: 'https://lookerstudio.google.com/embed/reporting/2ede29b0-990c-45c3-892d-e0853b23dc7a/page/p_0ekgzq8bhd?s=gX-FiJQULUA'
       },
       estatisticasOperacional: {
         originalUrl: 'https://app.powerbi.com/view?r=eyJrIjoiMGMwMWQ3MzktZTBlMS00ODA2LTgwOTktNmE2NGFhYzY5ODJhIiwidCI6ImU2NzUxMDFmLWVkNDItNDNmMy1hZjBjLWNhMTRlMjQxZDgwNiJ9',
@@ -1975,8 +1986,6 @@
     }
 
     async function carregarAbaGoogleSheets(spreadsheetId, sheetName, range = 'A:F') {
-      // Usa JSONP (gviz/tq?tqx=out:json) como método principal tanto local quanto no GitHub Pages,
-      // pois o endpoint gviz JSONP retorna cada célula tipada em colunas separadas e sem problemas de CORS.
       try {
         return await carregarViaJSONP(spreadsheetId, sheetName, range);
       } catch (jsonpErr) {
@@ -2122,7 +2131,6 @@
 
       desenharInterfaceViaturas();
 
-      // Carrega em segundo plano as demais unidades para atualizar os contadores das abas sem travar a tela
       VIATURAS_STATE.abasUnidades.forEach((u) => {
         if (u !== unidadeAtual && !CACHE_DADOS.viaturas[u]) {
           carregarViaturasUnidade(u, false)
@@ -2313,7 +2321,6 @@
         }
       });
 
-      // Como cada unidade agora tem sua própria planilha exclusiva, todas as linhas da aba VIATURAS pertencem à unidade ativa
       const linhasDaUnidade = rows;
 
       const totalAtivas = linhasDaUnidade.filter((r) => normalizarTexto(r[5]) === 'ATIVA').length;
@@ -2619,7 +2626,6 @@
       const appView = document.getElementById('app-view');
       const { headers, rows } = CACHE_DADOS.efetivo[cfgAtual.aba] || { headers: [], rows: [] };
 
-      // 1. Cálculos para o Quadro 1 (Resumo de Efetivo por Posto/Grad, Afastamentos e Emprego)
       const contagemPostos = {};
       const contagemAfastamentos = {};
       const contagemEmprego = {};
@@ -2628,11 +2634,11 @@
       let totalEmpregos = 0;
 
       rows.forEach((r) => {
-        const postoRaw = String(r[1] || '').trim(); // Coluna B: POSTO/GRAD
-        const nomeRaw = String(r[4] || '').trim();  // Coluna E: NOME DO MILITAR
-        const empregoRaw = String(r[5] || '').trim(); // Coluna F: EMPREGO
-        const afastamentoNorm = normalizarTexto(r[7]); // Coluna H: AFASTAMENTO
-        const tipoAfastamentoRaw = String(r[8] || '').trim(); // Coluna I: TIPO DE AFASTAMENTO
+        const postoRaw = String(r[1] || '').trim();
+        const nomeRaw = String(r[4] || '').trim();
+        const empregoRaw = String(r[5] || '').trim();
+        const afastamentoNorm = normalizarTexto(r[7]);
+        const tipoAfastamentoRaw = String(r[8] || '').trim();
 
         if (postoRaw || nomeRaw || empregoRaw) {
           totalEfetivo++;
@@ -2684,7 +2690,6 @@
           `).join('')
         : `<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:16px;">Nenhum emprego registrado.</td></tr>`;
 
-      // 2. Filtro de busca para o Quadro 2 (Tabela completa da aba EFETIVO)
       const termo = RH_STATE.termoBusca.trim().toLowerCase();
       const linhasFiltradas = termo
         ? rows.filter((r) => r.some((cel) => String(cel).toLowerCase().includes(termo)))
@@ -2919,7 +2924,6 @@
           const cabecalho = (rawAll[0] || []).map((h, i) => h || `Coluna ${String.fromCharCode(65 + i)}`);
           const corpo = rawAll.slice(1).filter((r) => r.some((val) => val !== ''));
 
-          // Determina quantas colunas possuem cabeçalho ou conteúdo não vazio
           let numCols = cabecalho.length;
           for (let c = cabecalho.length - 1; c >= 0; c--) {
             const temCabecalho = String(cabecalho[c] || '').trim() !== '' && !/^Coluna [A-Z]$/.test(cabecalho[c]);
@@ -3135,6 +3139,14 @@
       dropdownItems.forEach((item) => {
         item.addEventListener('click', (e) => {
           e.stopPropagation();
+          const route = item.getAttribute('data-route');
+
+          if (route === 'controle-financeiro') {
+            closeAllDropdowns();
+            window.open(RELATORIOS_EMBED.controleFinanceiro.originalUrl, '_blank', 'noopener,noreferrer');
+            return;
+          }
+
           clearActiveStates();
           closeAllDropdowns();
 
@@ -3143,7 +3155,7 @@
           const parentToggle = parentDropdown.querySelector('.nav-dropdown-toggle');
           if (parentToggle) parentToggle.classList.add('active');
 
-          renderView(item.getAttribute('data-route'));
+          renderView(route);
         });
       });
 
